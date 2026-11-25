@@ -1,0 +1,8 @@
+import React, { useState } from 'react';
+import { Button } from '../components/ui/Button';
+import { mlService, IngredientIntelligenceOutput } from '../services/ml.service';
+import { getApiErrorMessage } from '../services/api.service';
+export const IngredientsPage: React.FC = () => {
+  const [text,setText] = useState(''); const [result,setResult] = useState<IngredientIntelligenceOutput|null>(null); const [busy,setBusy] = useState(false); const [error,setError] = useState('');
+  return <div className="space-y-5"><h1 className="text-2xl font-bold">Ingredient & Additive Intelligence</h1><p>Paste the package ingredient statement. Results are heuristic, not an allergy safety guarantee.</p><textarea className="w-full border rounded p-3" rows={5} value={text} onChange={e=>{setText(e.target.value);setResult(null);}}/><Button disabled={!text.trim() || busy} isLoading={busy} onClick={async()=>{setBusy(true);setError('');setResult(null);try{setResult(await mlService.getIngredientIntelligence({ingredients_text:text}));}catch(e){setError(getApiErrorMessage(e));}finally{setBusy(false);}}}>Parse Ingredients & Additives</Button>{error && <p role="alert">{error}</p>}{result && <div className="rounded-lg border bg-white p-4 space-y-3"><p>Processing markers: {result.processing_risk}</p><p>Ingredients: {result.tokenized_ingredients.join(', ') || 'None detected'}</p><p>Added sugar markers: {result.identified_added_sugars.join(', ') || 'None detected'}</p><p>Allergen markers: {result.detected_allergens.join(', ') || 'None detected; verify label'}</p>{result.identified_upf_markers.map((m,i)=><p key={i}>{m.marker}: {m.category}</p>)}</div>}</div>;
+};
